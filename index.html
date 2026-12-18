@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የአምባሻው ዶክተር ዘመናዊ እቁብ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --primary: #144272;
+      --accent: #1f6feb;
+      --success: #198754;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --bg: #f2f5f9;
+      --card: #ffffff;
+      --border: #dce3ec;
+      --text: #1e293b;
+      --muted: #556275;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px 14px 85px;
+      font-family: "Noto Sans Ethiopic", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .toast-banner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      background: #065f46;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      transition: transform 0.3s ease;
+      max-width: 92%;
+      text-align: center;
+    }
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-banner.error {
+      background: #b91c1c;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, #0f2c59, #1f6feb);
+      color: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(15, 44, 89, 0.18);
+    }
+    .header-card h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+    .header-card p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.92;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.14);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .stat-box strong {
+      display: block;
+      font-size: 15px;
+    }
+    .stat-box span {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .panel.active {
+      display: block;
+    }
+    h2, h3 {
+      color: var(--primary);
+      margin-top: 0;
+    }
+    .info-block {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .deferred-notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .payment-box {
+      background: #f0f7ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .payment-accounts {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+    .payment-accounts li {
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+    .size-edit-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .size-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .guarantor-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+      margin-bottom: 14px;
+    }
+    ul {
+      padding-left: 18px;
+      margin: 6px 0 12px;
+    }
+    li {
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    input[type="file"] {
+      padding: 8px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+    .field-error {
+      border: 2px solid var(--danger) !important;
+      background-color: var(--danger-bg) !important;
+    }
+    .error-msg {
+      display: none;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+    .error-msg.visible {
+      display: block;
+    }
+    .media-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-camera {
+      padding: 8px 12px;
+      background: #e2e8f0;
+      color: #0f2c59;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-gallery {
+      padding: 8px 12px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .photo-preview {
+      display: none;
+      margin-top: 8px;
+      max-width: 150px;
+      max-height: 150px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      object-fit: cover;
+    }
+    .size-info {
+      font-size: 12px;
+      color: var(--success);
+      margin-top: 4px;
+      font-weight: bold;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .terms-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-weight: normal;
+      cursor: pointer;
+    }
+    .checkbox-label input {
+      width: auto;
+      margin-top: 4px;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-primary:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .btn-print {
+      width: 100%;
+      padding: 11px;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-download {
+      width: 100%;
+      padding: 11px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 11px;
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-copy {
+      width: 100%;
+      padding: 11px;
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-tg {
+      width: 100%;
+      padding: 11px;
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .receipt {
+      display: none;
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      padding: 18px;
+      background: #f8fbff;
+      margin-top: 12px;
+    }
+    .thanks-banner {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      text-align: center;
+    }
+    .screenshot-note {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 9px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      text-align: center;
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+    .receipt-photos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      margin-bottom: 10px;
+    }
+    .receipt-photo-card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+    }
+    .receipt-photo-card img {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      border-radius: 6px;
+      cursor: pointer;
+      display: block;
+    }
+    .receipt-photo-card span {
+      display: block;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .submit-status {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      text-align: center;
+      color: var(--danger);
+    }
+
+    .admin-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .admin-card.approved {
+      border-left: 5px solid var(--success);
+      background: #f0fdf4;
+    }
+    .admin-card.pending {
+      border-left: 5px solid #f59e0b;
+      background: #fffbeb;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .badge.pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .badge.approved {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .admin-photos {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .admin-photo-box {
+      text-align: center;
+      background: #fff;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .admin-photo-box img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .admin-photo-box span {
+      display: block;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 4px;
+      color: var(--primary);
+    }
+    .btn-approve {
+      background: var(--success);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-approve:disabled {
+      background: #94a3b8;
+      cursor: default;
+    }
+
+    .img-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      padding: 16px;
+    }
+    .img-modal.open {
+      display: flex;
+    }
+    .img-modal img {
+      max-width: 96%;
+      max-height: 80vh;
+      border-radius: 10px;
+      border: 2px solid #fff;
+    }
+    .img-modal button {
+      margin-top: 12px;
+      padding: 10px 22px;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    @media print {
+      .no-print, .tabs, .header-card, .toast-banner { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .panel { border: none; box-shadow: none; padding: 0; }
+      .receipt { display: block !important; border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <div id="imgModal" class="img-modal" onclick="closeImgModal()">
+    <img id="imgModalSrc" src="" alt="ፎቶ" />
+    <div id="imgModalCaption" style="color:#fff; margin-top:8px; font-weight:bold;"></div>
+    <button type="button" onclick="closeImgModal()">ዝጋ (Close)</button>
+  </div>
+
+  <div class="container">
+    <div class="header-card">
+      <h1>የአምባሻው ዶክተር ዘመናዊ እቁብ</h1>
+      <p>መነሻና አስተዳደር፦ ኮምቦልቻ ከተማ፣ ወሎ፣ ኢትዮጵያ (ለሀገር ውስጥና ለውጭ ሀገር ተሳታፊዎች ክፍት)</p>
+      <div class="stats-bar">
+        <div class="stat-box">
+          <strong>67</strong>
+          <span>ጠቅላላ አባላት</span>
+        </div>
+        <div class="stat-box">
+          <strong>50 ብር/ቀን</strong>
+          <span>የዕለት ቁጠባ (50ሺ ደራሽ)</span>
+        </div>
+        <div class="stat-box">
+          <strong id="registeredCountDisplay">...</strong>
+          <span>የተመዘገቡ አባላት</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs no-print">
+      <button class="tab-btn active" data-tab="registerTab">📋 ምዝገባ</button>
+      <button class="tab-btn" data-tab="dailyPayTab">💰 የዕለት ክፍያ (50ብር)</button>
+      <button class="tab-btn" data-tab="aboutTab">🏛️ መመሥረቻ</button>
+      <button class="tab-btn" data-tab="rulesTab">📜 መተዳደሪያ ደንብ</button>
+      <button class="tab-btn" data-tab="guaranteeTab">🛡️ ዋስትና (የኋላ)</button>
+      <button class="tab-btn" data-tab="specialGuaranteeTab">🌍 ልዩ ዋስትና</button>
+      <button class="tab-btn" data-tab="adminTab">🔐 አስተዳዳሪ</button>
+    </div>
+
+    <!-- 1. ምዝገባ ታብ -->
+    <div id="registerTab" class="panel active">
+      <div id="formWrapper">
+        <h2>📋 የመመዝገቢያ ቅጽ (Registration Form)</h2>
+        <div class="deferred-notice">
+          ⏳ <strong>ማሳሰቢያ፦</strong> በመጀመሪያ ምዝገባ ወቅት የዋስ ፎርም አይጠየቅም፤ ዋስ ቢያንስ <strong>ከ2 ወር በኋላ / እጣ ሲደርስ</strong> ብቻ በ<strong>🛡️ ዋስትና</strong> ታብ ይሞላል። የዕለት ቁጠባው <strong>በቀን 50 ብር</strong> ነው።
+        </div>
+
+        <form id="regForm" novalidate>
+          <div class="field">
+            <label for="fullName">ሙሉ ስም *</label>
+            <input type="text" id="fullName" placeholder="ሙሉ ስምዎን ያስገቡ" />
+            <div class="error-msg" id="err-fullName">እባክዎ ሙሉ ስምዎን ያስገቡ።</div>
+          </div>
+
+          <div class="field">
+            <label for="country">መኖሪያ ሀገር *</label>
+            <select id="country">
+              <option value="">-- ይምረጡ --</option>
+              <option value="Ethiopia">ኢትዮጵያ (ሀገር ውስጥ)</option>
+              <option value="Abroad">የውጭ ሀገር (Abroad / Diaspora)</option>
+            </select>
+            <div class="error-msg" id="err-country">እባክዎ መኖሪያ ሀገር ይምረጡ።</div>
+          </div>
+
+          <div class="field">
+            <label for="contactPhone">የመገናኛ ስልክ ቁጥር *</label>
+            <input type="text" id="contactPhone" placeholder="ሀገር ውስጥ፡ 09... / 07... | ውጭ ሀገር፡ ዓለም አቀፍ ስልክ" />
+            <div class="hint">ለመገናኛ የሚያገለግል የስልክ ቁጥር ያስገቡ።</div>
+            <div class="error-msg" id="err-contactPhone">እባክዎ ትክክለኛ የስልክ ቁጥር ያስገቡ።</div>
+          </div>
+
+          <div class="payment-box">
+            <strong>💳 የክፍያ አካውንቶች (የዕለት ክፍያ፦ 50 ብር/ቀን)፦</strong> ክፍያዎን ከታች ባሉት አማራጮች ገቢ ካደረጉ በኋላ የሪሲት ቁጥር እና ስክሪንሾት ያስገቡ፦
+            <ul class="payment-accounts">
+              <li><strong>ቴሌብር (Telebirr)፦</strong> <code>0912940914</code></li>
+              <li><strong>የኢትዮጵያ ንግድ ባንክ (CBE)፦</strong> <code>1000546202899</code></li>
+            </ul>
+          </div>
+
+          <div class="field">
+            <label for="paymentMethod">የክፍያ አማራጭ *</label>
+            <select id="paymentMethod">
+              <option value="">-- የክፍያ አማራጭ ይምረጡ --</option>
+              <option value="ቴሌብር (Telebirr)">ቴሌብር (Telebirr)</option>
+              <option value="ሞባይል ባንኪንግ (Mobile Banking)">ሞባይል ባንኪንግ (Mobile Banking)</option>
+            </select>
+            <div class="error-msg" id="err-paymentMethod">እባክዎ የክፍያ አማራጭ ይምረጡ።</div>
+          </div>
+
+          <div class="field">
+            <label for="receiptNumber">🧾 የባንክ / የክፍያ ሪሲት ቁጥር *</label>
+            <input type="text" id="receiptNumber" placeholder="የባንክ ወይም የቴሌብር ሪሲት / Transaction ቁጥር ያስገቡ" />
+            <div class="hint">በCBE ሞባይል ባንኪንግ ወይም በቴሌብር የከፈሉበትን የሪሲት ቁጥር ያስገቡ።</div>
+            <div class="error-msg" id="err-receiptNumber">እባክዎ የክፍያ ሪሲት / Transaction ቁጥር ያስገቡ።</div>
+          </div>
+
+          <div class="size-edit-box no-print">
+            <strong>⚙️ የፎቶ ሳይዝ ማስተካከያ (Photo Size Edit)</strong>
+            <div class="size-grid">
+              <div>
+                <label for="photoMaxSize">ከፍተኛ ስፋት / ቁመት (px)</label>
+                <select id="photoMaxSize">
+                  <option value="450" selected>450 px (ትንሽ / ፈጣን)</option>
+                  <option value="650">650 px (መካከለኛ)</option>
+                  <option value="850">850 px (ግልጽ / ከፍተኛ)</option>
+                </select>
+              </div>
+              <div>
+                <label for="photoQuality">የፎቶ ጥራት (Quality)</label>
+                <select id="photoQuality">
+                  <option value="0.5" selected>50% (አነስተኛ ሳይዝ)</option>
+                  <option value="0.65">65% (ሚዛናዊ)</option>
+                  <option value="0.8">80% (ከፍተኛ ጥራት)</option>
+                </select>
+              </div>
+            </div>
+            <div class="hint">ሦስቱም ፎቶዎች Firestore 1MB ገደብ እንዳያቋርጡ 450px / 50% ይመረጣል።</div>
+          </div>
+
+          <div class="field">
+            <label for="profilePhoto">📸 የአባሉ ፎቶ (ጉርድ ፎቶ / ፎቶ ማስገቢያ) *</label>
+            <input type="file" id="profilePhoto" accept="image/*" />
+            <div class="media-actions no-print">
+              <button type="button" class="btn-camera" onclick="openCamera('profilePhoto', 'user')">📷 በካሜራ አንሳ</button>
+              <button type="button" class="btn-gallery" onclick="openGallery('profilePhoto')">🖼️ ከጋላሪ ምረጥ</button>
+            </div>
+            <img id="profilePhotoPreview" class="photo-preview" alt="የአባሉ ፎቶ ቅድመ-ዕይታ" />
+            <div id="profilePhotoSizeInfo" class="size-info"></div>
+            <div class="error-msg" id="err-profilePhoto">እባክዎ የአባሉን ፎቶ ያስገቡ።</div>
+          </div>
+
+          <div class="field">
+            <label for="receiptScreenshot">🖼️ የክፍያ ስክሪንሾት / ደረሰኝ ያስገቡ *</label>
+            <input type="file" id="receiptScreenshot" accept="image/*" />
+            <div class="media-actions no-print">
+              <button type="button" class="btn-camera" onclick="openCamera('receiptScreenshot', 'environment')">📷 በካሜራ አንሳ</button>
+              <button type="button" class="btn-gallery" onclick="openGallery('receiptScreenshot')">🖼️ ከጋላሪ ምረጥ</button>
+            </div>
+            <img id="receiptScreenshotPreview" class="photo-preview" alt="የክፍያ ስክሪንሾት ቅድመ-ዕይታ" />
+            <div id="receiptScreenshotSizeInfo" class="size-info"></div>
+            <div class="error-msg" id="err-receiptScreenshot">እባክዎ የክፍያ ስክሪንሾት / ደረሰኝ ያስገቡ።</div>
+          </div>
+
+          <div class="field" id="idField">
+            <label id="idLabel" for="idNumber">የፋይዳ / መታወቂያ ወይም የፓስፖርት ቁጥር *</label>
+            <input type="text" id="idNumber" placeholder="የፋይዳ መታወቂያ ወይም የፓስፖርት ቁጥር ያስገቡ" />
+            <div class="hint" id="idHint">የፋይዳ ቁጥር ወይም የፓስፖርት ቁጥር ያስገቡ።</div>
+            <div class="error-msg" id="err-idNumber">እባክዎ የመታወቂያ ወይም የፓስፖርት ቁጥር ያስገቡ።</div>
+          </div>
+
+          <div class="field">
+            <label id="idPhotoLabel" for="idPhoto">🪪 የፋይዳ መታወቂያ ወይም የፓስፖርት ፎቶ (ከሁለቱ አንዱ ይበቃል) *</label>
+            <input type="file" id="idPhoto" accept="image/*" />
+            <div class="media-actions no-print">
+              <button type="button" class="btn-camera" onclick="openCamera('idPhoto', 'environment')">📷 በካሜራ አንሳ</button>
+              <button type="button" class="btn-gallery" onclick="openGallery('idPhoto')">🖼️ ከጋላሪ ምረጥ</button>
+            </div>
+            <img id="idPhotoPreview" class="photo-preview" alt="መታወቂያ / ፓስፖርት ፎቶ ቅድመ-ዕይታ" />
+            <div id="idPhotoSizeInfo" class="size-info"></div>
+            <div class="error-msg" id="err-idPhoto">እባክዎ የመታወቂያ ወይም የፓስፖርት ፎቶ ያስገቡ።</div>
+          </div>
+
+          <div class="field">
+            <label for="address">መኖሪያ አድራሻ / ከተማ *</label>
+            <input type="text" id="address" placeholder="ለምሳሌ፡ ኮምቦልቻ፣ አዲስ አበባ፣ ዱባይ..." />
+            <div class="error-msg" id="err-address">እባክዎ መኖሪያ አድራሻ / ከተማ ያስገቡ።</div>
+          </div>
+
+          <div class="terms-box">
+            <strong>✅ የህግ ስምምነት (Legal Terms)፦</strong>
+            <p style="margin: 6px 0 8px;">
+              ይህ እቁብ በዲጂታል ሲስተም የሚደገፍ ሲሆን፣ በመመሥረቻ ጽሑፉ እና በመተዳደሪያ ደንቡ መሠረት የሚመራ ነው። የዋስትና ግዴታ ቢያንስ ከ2 ወር በኋላ ወይም እጣ ሲደርስ በሚመለከተው ቅጽ ይፈጸማል።
+            </p>
+            <label class="checkbox-label">
+              <input type="checkbox" id="agreeTerms" />
+              <span>የመመሥረቻ ጽሑፉን፣ የመተዳደሪያ ደንቡን እና የህግ ስምምነቱን አንብቤ ተስማምቻለሁ። *</span>
+            </label>
+            <div class="error-msg" id="err-agreeTerms">እባክዎ ስምምነቱን በምልክት ያረጋግጡ።</div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn-primary">
+            አረጋግጥ እና መዝግብ (Confirm)
+          </button>
+          <div id="regStatus" class="submit-status"></div>
+        </form>
+      </div>
+
+      <div id="receiptBox" class="receipt">
+        <div class="thanks-banner">
+          <strong>🙏 አመሰግናለሁ!</strong> ወደ <strong>የአምባሻው ዶክተር ዘመናዊ እቁብ</strong> በተሳካ ሁኔታ ተመዝግበዋል። የተሟላ የምዝገባና የክፍያ ደረሰኝዎ ከታች ተዘጋጅቷል።
+        </div>
+        <div class="screenshot-note">
+          📱 <strong>ማሳሰቢያ፦</strong> ደረሰኝዎ እንዳይጠፋ <strong>ያውርዱ (Download)</strong>፣ <strong>ኮፒ ያድርጉ</strong>፣ <strong>ወደ Telegram ይላኩ</strong> ወይም <strong>ስክሪን ሹት (Screenshot)</strong> ያድርጉ።
+        </div>
+        <h2 style="text-align:center; color:var(--success);">✅ አጠቃላይ የክፍያ እና የምዝገባ ደረሰኝ</h2>
+        <div id="receiptContent"></div>
+        <div id="receiptPhotosArea"></div>
+
+        <div class="no-print">
+          <button type="button" class="btn-print" id="downloadPdfBtn">
+            🖨️ ደረሰኝ አትም / PDF አስቀምጥ (Print / PDF)
+          </button>
+          <button type="button" class="btn-download" id="downloadTxtBtn">
+            📄 የደረሰኝ ጽሑፍ ዳውንሎድ (TXT)
+          </button>
+          <button type="button" class="btn-secondary" id="downloadJsonBtn">
+            ⬇️ የተመዝጋቢ ሙሉ ዳታ ዳውንሎድ (JSON)
+          </button>
+          <button type="button" class="btn-copy" id="copyReceiptBtn">
+            📋 ደረሰኝ ኮፒ አድርግ (Copy Receipt)
+          </button>
+          <button type="button" class="btn-tg" id="sendToTelegramBtn">
+            📲 ወደ Telegram ቻት ላክ (Send to Telegram)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. የዕለት ክፍያ ታብ -->
+    <div id="dailyPayTab" class="panel">
+      <h2>💰 የዕለት ክፍያ ማስገቢያ (በቀን 50 ብር)</h2>
+      <div class="payment-box">
+        <strong>💳 የክፍያ አካውንቶች፦</strong> ቴሌብር <code>0912940914</code> | የኢትዮጵያ ንግድ ባንክ (CBE) <code>1000546202899</code>
+      </div>
+      <form id="dailyPayForm" novalidate>
+        <div class="field">
+          <label for="paySystemId">የአባልነት መለያ (System ID) *</label>
+          <input type="text" id="paySystemId" placeholder="ለምሳሌ፦ EQB67-001" />
+          <div class="error-msg" id="err-paySystemId">እባክዎ የSystem ID ያስገቡ።</div>
+        </div>
+
+        <div class="field">
+          <label for="payAmount">የተከፈለው ብር መጠን *</label>
+          <input type="number" id="payAmount" value="50" min="50" />
+          <div class="hint">መደበኛ የዕለት ቁጠባ በቀን 50 ብር ነው።</div>
+          <div class="error-msg" id="err-payAmount">እባክዎ ትክክለኛ የብር መጠን (ቢያንስ 50 ብር) ያስገቡ።</div>
+        </div>
+
+        <div class="field">
+          <label for="payReceiptNo">🧾 የባንክ / የቴሌብር ሪሲት ቁጥር *</label>
+          <input type="text" id="payReceiptNo" placeholder="የዛሬውን የክፍያ ሪሲት / Transaction ቁጥር ያስገቡ" />
+          <div class="error-msg" id="err-payReceiptNo">እባክዎ የሪሲት ቁጥር ያስገቡ።</div>
+        </div>
+
+        <div class="field">
+          <label for="payScreenshot">🖼️ የዕለት ክፍያ ስክሪንሾት / ደረሰኝ *</label>
+          <input type="file" id="payScreenshot" accept="image/*" />
+          <div class="media-actions no-print">
+            <button type="button" class="btn-camera" onclick="openCamera('payScreenshot', 'environment')">📷 በካሜራ አንሳ</button>
+            <button type="button" class="btn-gallery" onclick="openGallery('payScreenshot')">🖼️ ከጋላሪ ምረጥ</button>
+          </div>
+          <img id="payScreenshotPreview" class="photo-preview" alt="የዕለት ክፍያ ስክሪንሾት" />
+          <div id="payScreenshotSizeInfo" class="size-info"></div>
+          <div class="error-msg" id="err-payScreenshot">እባክዎ የክፍያ ስክሪንሾት ያስገቡ።</div>
+        </div>
+
+        <button type="submit" id="dailyPayBtn" class="btn-primary">
+          የዕለት ክፍያ መዝግብ (Submit Daily Payment)
+        </button>
+        <div id="dailyPayStatus" class="submit-status"></div>
+      </form>
+
+      <div id="dailyPayResult" class="receipt">
+        <div class="thanks-banner">
+          <strong>🙏 አመሰግናለሁ!</strong> የዕለት ክፍያዎ በተሳካ ሁኔታ ተመዝግቧል። ከታች ያሉትን ቁልፎች በመጫን ደረሰኝዎን ያውርዱ ወይም ኮፒ ያድርጉ።
+        </div>
+        <div id="dailyPayContent"></div>
+        <div id="dailyPayPhotoArea"></div>
+        <div class="no-print">
+          <button type="button" class="btn-print" id="downloadDailyPdfBtn">
+            🖨️ የክፍያ ደረሰኝ አትም / PDF አስቀምጥ (Print / PDF)
+          </button>
+          <button type="button" class="btn-download" id="downloadDailyTxtBtn">
+            📄 የዕለት ክፍያ ደረሰኝ ዳውንሎድ (TXT)
+          </button>
+          <button type="button" class="btn-copy" id="copyDailyBtn">
+            📋 የክፍያ ደረሰኝ ኮፒ አድርግ (Copy Receipt)
+          </button>
+          <button type="button" class="btn-tg" id="sendDailyToTelegramBtn">
+            📲 ወደ Telegram ቻት ላክ (Send to Telegram)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. መመሥረቻ ታብ -->
+    <div id="aboutTab" class="panel">
+      <h2>የ"አምባሻው ዶክተር ዘመናዊ እቁብ" መመሥረቻ እና መግለጫ</h2>
+      <div class="info-block">
+        <strong>1. የእቁቡ ስም፦</strong> የአምባሻው ዶክተር ዘመናዊ እቁብ (The Ambasha Doctor Modern Equb)
+      </div>
+      <div class="info-block">
+        <strong>2. መገኛ አድራሻ፦</strong> ኦንላይን / ዲጂታል መድረክ (ዋና መነሻ እና አስተዳደር፦ ኮምቦልቻ ከተማ፣ ወሎ፣ ኢትዮጵያ) — አገልግሎቱ በዲጂታል ሥርዓት በመላው ዓለም ለሚገኙ ተሳታፊዎች ክፍት ነው።
+      </div>
+      <h3>3. የእቁቡ ዋና ዓላማዎች</h3>
+      <ul>
+        <li>ባህላዊውን የእቁብ የመረዳዳት እና የመቆጠብ ባህል በዘመናዊ ዲጂታል ቴክኖሎጂ በማገዝ ቀልጣፋ፣ ግልጽ እና ተደራሽ ማድረግ።</li>
+        <li>አባላት በየቀኑ በሚያደርጉት መደበኛ ቁጠባ (በቀን 50 ብር) የፋይናንስ አቅማቸውን እንዲያሳድጉ እና የንግድ ወይም የግል ፍላጎቶቻቸውን እንዲያሟሉ መርዳት።</li>
+        <li>በሀገር ውስጥ እና በውጭ ሀገር የሚኖሩ ኢትዮጵያውያንን በአንድ ዲጂታል የቁጠባ ማዕቀፍ በማስተሳሰር የጋራ ተጠቃሚነትን ማረጋገጥ።</li>
+      </ul>
+      <h3>4. የአሰራር እና የአስተዳደር መዋቅር</h3>
+      <ul>
+        <li><strong>መስራች እና ዋና አስተዳዳሪ (ሰብሳቢ)፦</strong> አቶ አሊ ጌትነት</li>
+        <li><strong>የአስተዳደሩ ኃላፊነት፦</strong> እቁቡን በበላይነት መምራት፣ የዲጂታል ሲስተሙን ደህንነት እና ትክክለኛነት መቆጣጠር፣ የአባላትን ክፍያ፣ ዋስትና እና የእጣ አወጣጥ ሂደት በግልጽነት ማስፈጸም እንዲሁም እቁቡን መወከል።</li>
+      </ul>
+      <h3>5. የእቁቡ የፋይናንስ መሰረት</h3>
+      <ul>
+        <li>ይህ እቁብ በአክሲዮን ወይም በካፒታል ሳይሆን፣ በአባላት መደበኛ ቁጠባ ላይ የተመሰረተ የጋራ መረዳጃ ማህበር ነው።</li>
+        <li>እያንዳንዱ አባል በመተዳደሪያ ደንቡ ላይ በተቀመጠው መሰረት እኩል መብትና ግዴታ ይኖረዋል።</li>
+      </ul>
+    </div>
+
+    <!-- 4. መተዳደሪያ ደንብ ታብ -->
+    <div id="rulesTab" class="panel">
+      <h2>📜 የአምባሻው ዶክተር ዘመናዊ እቁብ የመተዳደሪያ ደንብ</h2>
+      <ul>
+        <li><strong>ጠቅላላ አባላት፦</strong> የዚህ ዙር አጠቃላይ አባላት ብዛት <strong>67</strong> ነው።</li>
+        <li><strong>የመጀመሪያዎቹ 3 ወራት ቁጠባ፦</strong> ሁሉም 67 አባላት ለ3 ወራት በቀን <strong>50 ብር</strong> (በወር 1,500 ብር / በ3 ወር 4,500 ብር) ይጥላሉ።</li>
+        <li><strong>ቅድሚያ ተከፋዮች (1ኛው ወር)፦</strong> <strong>2 ልዩ አባላት</strong> ያለምንም እጣ በመጀመሪያው ወር እያንዳንዳቸው <strong>50,000 ብር</strong> ይረከባሉ።</li>
+        <li><strong>መደበኛ እጣ (2ኛ እና 3ኛ ወር)፦</strong> በ2ኛው ወር ለ<strong>2 ሰው</strong> እና በ3ኛው ወር ለ<strong>2 ሰው</strong> በጠቅላላው ለ<strong>6 ሰዎች</strong> እያንዳንዳቸው <strong>50,000 ብር</strong> ይደርሳቸዋል።</li>
+        <li><strong>የዋስትና ጊዜ፦</strong> የዋስ ፎርም ቢያንስ ከ2 ወር በኋላ ወይም እጣ ሲደርስ ይሞላል።</li>
+        <li><strong>የመመለሻ ግዴታ፦</strong> እጣ የደረሳቸው 6 አባላት ከ3ኛው ወር በኋላ በቀን <strong>500 ብር</strong> (በወር 15,000 ብር) ለ3 ወራት ይከፍላሉ።</li>
+        <li><strong>ተመላሽ ቁጠባ፦</strong> እጣ ያልደረሳቸው <strong>61 አባላት</strong> ከ3 ወር በኋላ መክፈል ያቆማሉ፤ የቆጠቡት <strong>4,500 ብር</strong> በየወሩ ለ<strong>20 ሰዎች</strong> እየተመለሰ በ3 ወራት ውስጥ ሙሉ በሙሉ ተመላሽ ይደረጋል።</li>
+      </ul>
+    </div>
+
+    <!-- 5. ዋስትና ታብ -->
+    <div id="guaranteeTab" class="panel">
+      <h2>🛡️ የዋስትና እና የንብረት ማስያዣ ቅጽ (ከ2 ወር በኋላ / እጣ ሲደርስ)</h2>
+      <div class="deferred-notice">
+        ⏳ ይህ የዋስትና ቅጽ በመጀመሪያ ምዝገባ ወቅት አያስፈልግም፤ ቢያንስ <strong>ከ2 ወር በኋላ ወይም እጣ ሲደርስ</strong> ብቻ ሞልተው ያስገቡ።
+      </div>
+
+      <form id="guarantorForm" novalidate>
+        <div class="field">
+          <label for="gMemberSystemId">የአባሉ የመለያ ቁጥር (System ID) *</label>
+          <input type="text" id="gMemberSystemId" placeholder="ለምሳሌ፦ EQB67-001" />
+          <div class="error-msg" id="err-gMemberSystemId">እባክዎ የአባሉን System ID ያስገቡ።</div>
+        </div>
+
+        <div class="guarantor-box">
+          <h3>የዋስ መረጃ፣ ሰነዶች፣ ደመወዝ/ውል እና ፊርማ</h3>
+
+          <div class="field">
+            <label for="gName">የዋሱ ሙሉ ስም *</label>
+            <input type="text" id="gName" placeholder="የዋሱን ሙሉ ስም ያስገቡ" />
+            <div class="error-msg" id="err-gName">እባክዎ የዋሱን ሙሉ ስም ያስገቡ።</div>
+          </div>
+
+          <div class="field">
+            <label for="gPhone">የዋሱ ስልክ ቁጥር *</label>
+            <input type="text" id="gPhone" placeholder="09... / 07... ወይም ዓለም አቀፍ ስልክ" />
+            <div class="error-msg" id="err-gPhone">እባክዎ የዋሱን ስልክ ቁጥር ያስገቡ።</div>
+          </div>
+
+          <div class="field">
+            <label for="gIdNumber">የዋሱ የፋይዳ / መታወቂያ ወይም ፓስፖርት ቁጥር *</label>
+            <input type="text" id="gIdNumber" placeholder="የዋሱን መታወቂያ ወይም ፓስፖርት ቁጥር ያስገቡ" />
+            <div class="error-msg" id="err-gIdNumber">እባክዎ የዋሱን መታወቂያ ቁጥር ያስገቡ።</div>
+          </div>
+
+          <div class="field">
+            <label for="gPhoto">📸 የዋሱ ፎቶ *</label>
+            <input type="file" id="gPhoto" accept="image/*" />
+            <div class="media-actions no-print">
+              <button type="button" class="btn-camera" onclick="openCamera('gPhoto', 'user')">📷 በካሜራ አንሳ</button>
+              <button type="button" class="btn-gallery" onclick="openGallery('gPhoto')">🖼️ ከጋላሪ ምረጥ</button>
+            </div>
+            <img id="gPhotoPreview" class="photo-preview" alt="የዋሱ ፎቶ" />
+            <div id="gPhotoSizeInfo" class="size-info"></div>
+            <div class="error-msg" id="err-gPhoto">እባክዎ የዋሱን ፎቶ ያስገቡ።</div>
+          </div>
+
+          <div class="field">
+            <label for="gIdPhoto">🪪 የዋሱ መታወቂያ ወይም ፓስፖርት ፎቶ *</label>
+            <input type="file" id="gIdPhoto" accept="image/*" />
+            <div class="media-actions no-print">
+              <button type="button" class="btn-camera" onclick="openCamera('gIdPhoto', 'environment')">📷 በካሜራ አንሳ</button>
+              <button type="button" class="btn-gallery" onclick="openGallery('gIdPhoto')">🖼️ ከጋላሪ ምረጥ</button>
+            </div>
+            <img id="gIdPhotoPreview" class="photo-preview" alt="የዋሱ መታወቂያ ፎቶ" />
+            <div id="gIdPhotoSizeInfo" class="size-info"></div>
+            <div class="error-msg" id="err-gIdPhoto">እባክዎ የዋሱን መታወቂያ ፎቶ ያስገቡ።</div>
+          </div>
+
+          <div class="field">
+            <label for="gDocPhoto">📄 የዋሱ የቤት ካርታ ወይም ሕጋዊ የደመወዝ ውል / ደብዳቤ ፎቶ *</label>
+            <input type="file" id="gDocPhoto" accept="image/*" />
+            <div class="media-actions no-print">
+              <button type="button" class="btn-camera" onclick="openCamera('gDocPhoto', 'environment')">📷 በካሜራ አንሳ</button>
+              <button type="button" class="btn-gallery" onclick="openGallery('gDocPhoto')">🖼️ ከጋላሪ ምረጥ</button>
+            </div>
+            <img id="gDocPhotoPreview" class="photo-preview" alt="የካርታ / የደመወዝ ውል ፎቶ" />
+            <div id="gDocPhotoSizeInfo" class="size-info"></div>
+            <div class="error-msg" id="err-gDocPhoto">እባክዎ የካርታ ወይም የሕጋዊ ደመወዝ ውል ፎቶ ያስገቡ።</div>
+          </div>
+
+          <div class="field">
+            <label for="gSalaryContract">💼 የዋሱ ሕጋዊ የደመወዝ / የውል ማብራሪያ *</label>
+            <input type="text" id="gSalaryContract" placeholder="ለምሳሌ፦ ወርሃዊ ደመወዝ 15,000 ብር / የካርታ ቁጥር..." />
+            <div class="error-msg" id="err-gSalaryContract">እባክዎ የዋሱን የደመወዝ ወይም የውል መረጃ ያስገቡ።</div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label for="gSignature">✍️ የዋሱ ፊርማ *</label>
+            <input type="text" id="gSignature" placeholder="የዋሱን ፊርማ / ሙሉ ስም ያስገቡ" />
+            <div class="error-msg" id="err-gSignature">እባክዎ የዋሱን ፊርማ ያስገቡ።</div>
+          </div>
+        </div>
+
+        <button type="submit" id="guarantorSubmitBtn" class="btn-primary">
+          የዋስ መረጃ አስገባ (Submit Guarantor)
+        </button>
+        <div id="guarantorStatus" class="submit-status"></div>
+      </form>
+
+      <div id="guarantorResult" class="receipt">
+        <div class="thanks-banner">
+          <strong>🙏 አመሰግናለሁ!</strong> የዋስ መረጃና ሰነዶች በተሳካ ሁኔታ ተመዝግበዋል። እባክዎ <strong>ስክሪን ሹት</strong> ያድርጉ።
+        </div>
+        <div id="guarantorResultContent"></div>
+        <div id="guarantorPhotosArea"></div>
+        <div class="no-print">
+          <button type="button" class="btn-print" onclick="triggerPrintOrPdf()">
+            🖨️ የዋስ ደረሰኝ አትም / PDF አስቀምጥ (Print)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. ልዩ ዋስትና ታብ -->
+    <div id="specialGuaranteeTab" class="panel">
+      <h2>🌍 ልዩ ዋስትና — የአምባሻው ዶክተር ዘመናዊ እቁብ</h2>
+      <h3>ለውጭ ሀገር ነዋሪዎች ልዩ ዋስትና (ከ2 ወር በኋላ / እጣ ሲደርስ)</h3>
+      <ul>
+        <li><strong>ተከታይ ዋስ (በሀገር ውስጥ ያለ)፦</strong> በውጭ ሀገር የሚኖር አባል እጣው ሲወጣለት፣ በሀገር ውስጥ የሚኖርና ንብረት ወይም ቋሚ ገቢ ያለው ሕጋዊ ወኪል/ዋስ (ከፎቶ፣ መታወቂያ፣ የካርታ/የደመወዝ ውል እና ፊርማ ጋር) በ<strong>🛡️ ዋስትና</strong> ቅጽ ማቅረብ ይኖርበታል።</li>
+        <li><strong>የውክልና ሰነድ፦</strong> በኤምባሲ የተረጋገጠ ሕጋዊ ውክልና እና የዋሱ የዲጂታል መታወቂያ መያዝ አለበት።</li>
+        <li><strong>የክፍያ ግዴታ፦</strong> የ50,000 ብር ደራሽ የመመለሻ ክፍያ ከ3ኛው ወር በኋላ በቀን 500 ብር ለ3 ወራት ያለምንም መቆራረጥ በቴሌብር ወይም በባንክ ገቢ መደረግ አለበት።</li>
+      </ul>
+    </div>
+
+    <!-- 7. የአስተዳዳሪ ማረጋገጫ ታብ -->
+    <div id="adminTab" class="panel">
+      <h2>🔐 የአስተዳዳሪ መቆጣጠሪያ እና ማረጋገጫ ገጽ</h2>
+      <div id="adminLoginBox">
+        <div class="info-block">
+          የተመዘገቡ አባላትን ፎቶዎች፣ መታወቂያዎች እና የባንክ/ቴሌብር ስክሪንሾቶች በማመሳሰል ለማረጋገጥ የአስተዳዳሪ ሚስጥር ቁጥር (PIN) ያስገቡ።
+        </div>
+        <div class="field">
+          <label for="adminPinInput">የአስተዳዳሪ PIN ኮድ</label>
+          <input type="password" id="adminPinInput" placeholder="ሚስጥር ቁጥር ያስገቡ" />
+        </div>
+        <button type="button" id="adminLoginBtn" class="btn-primary">ግባ (Unlock Admin)</button>
+      </div>
+
+      <div id="adminDashboard" style="display:none;">
+        <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+          <button type="button" class="btn-download" style="width:auto; flex:1;" onclick="loadAdminData('registrations')">📋 ምዝገባዎች</button>
+          <button type="button" class="btn-secondary" style="width:auto; flex:1;" onclick="loadAdminData('dailyPayments')">💰 የዕለት ክፍያዎች</button>
+          <button type="button" class="btn-print" style="width:auto; flex:1; margin-top:8px;" onclick="loadAdminData('guarantors')">🛡️ ዋስትናዎች</button>
+        </div>
+        <div id="adminListContainer">መረጃዎችን በመጫን ላይ...</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      getDocs,
+      updateDoc,
+      collection,
+      addDoc,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const TOTAL_MEMBERS = 67;
+    const ADMIN_PIN = "1234";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBIuJuHu-8quPXMdxKDwcDRSPETrMRNSCQ",
+      authDomain: "yeambashaw.firebaseapp.com",
+      projectId: "yeambashaw",
+      storageBucket: "yeambashaw.firebasestorage.app",
+      messagingSenderId: "956615161870",
+      appId: "1:956615161870:web:32c99e890e8c737e12a45f",
+      measurementId: "G-Y6WNLWHXG5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let lastRegistrationRecord = null;
+    let lastDailyPaymentRecord = null;
+
+    const compressedImages = {
+      profilePhoto: null,
+      receiptScreenshot: null,
+      idPhoto: null,
+      payScreenshot: null,
+      gPhoto: null,
+      gIdPhoto: null,
+      gDocPhoto: null
+    };
+
+    window.showToast = function(msg, isError = false) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.classList.toggle("error", isError);
+      el.classList.add("show");
+      setTimeout(() => {
+        el.classList.remove("show");
+      }, 4000);
+    };
+
+    window.openImgModal = function(src, caption) {
+      if (!src) return;
+      document.getElementById("imgModalSrc").src = src;
+      document.getElementById("imgModalCaption").textContent = caption || "";
+      document.getElementById("imgModal").classList.add("open");
+    };
+    window.closeImgModal = function() {
+      document.getElementById("imgModal").classList.remove("open");
+    };
+
+    function getSizeSettings() {
+      const maxSize = Number(document.getElementById("photoMaxSize")?.value || 450);
+      const quality = Number(document.getElementById("photoQuality")?.value || 0.5);
+      return { maxSize, quality };
+    }
+
+    function estimateDataUrlKb(dataUrl) {
+      if (!dataUrl) return 0;
+      const base64 = dataUrl.split(",")[1] || "";
+      return Math.round((base64.length * 3) / 4 / 1024);
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error("ፋይል አልተመረጠም"));
+        const { maxSize, quality } = getSizeSettings();
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > height && width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else if (height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve(dataUrl);
+          };
+          img.onerror = () => reject(new Error("ምስሉን ማንበብ አልተቻለም"));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error("ፋይሉን ማንበብ አልተቻለም"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const imageFieldIds = [
+      "profilePhoto",
+      "receiptScreenshot",
+      "idPhoto",
+      "payScreenshot",
+      "gPhoto",
+      "gIdPhoto",
+      "gDocPhoto"
+    ];
+
+    imageFieldIds.forEach((fieldId) => {
+      const input = document.getElementById(fieldId);
+      if (!input) return;
+      input.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const sizeInfo = document.getElementById(`${fieldId}SizeInfo`);
+        const preview = document.getElementById(`${fieldId}Preview`);
+        const errEl = document.getElementById(`err-${fieldId}`);
+        if (sizeInfo) sizeInfo.textContent = "⏳ ፎቶውን በማዘጋጀት ላይ...";
+        try {
+          const dataUrl = await compressImageFile(file);
+          compressedImages[fieldId] = dataUrl;
+          if (preview) {
+            preview.src = dataUrl;
+            preview.style.display = "block";
+          }
+          if (sizeInfo) {
+            sizeInfo.textContent = `✅ ተዘጋጅቷል (${estimateDataUrlKb(dataUrl)} KB)`;
+          }
+          if (errEl) errEl.classList.remove("visible");
+          input.classList.remove("field-error");
+        } catch (err) {
+          compressedImages[fieldId] = null;
+          if (sizeInfo) sizeInfo.textContent = "❌ ፎቶውን ማስገባት አልተቻለም፣ እንደገና ይሞክሩ።";
+        }
+      });
+    });
+
+    async function loadMemberCount() {
+      try {
+        const snap = await getDoc(doc(db, "counters", "registrations"));
+        const count = snap.exists() ? (snap.data().lastNumber || 0) : 0;
+        document.getElementById("registeredCountDisplay").textContent = `${count} / ${TOTAL_MEMBERS}`;
+      } catch (e) {
+        document.getElementById("registeredCountDisplay").textContent = `0 / ${TOTAL_MEMBERS}`;
+      }
+    }
+    loadMemberCount();
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    window.openCamera = function(inputId, facingMode = "environment") {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.setAttribute("capture", facingMode);
+      input.click();
+    };
+
+    window.openGallery = function(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.removeAttribute("capture");
+      input.click();
+    };
+
+    function formatRegistrationText(r) {
+      return [
+        "==========================================",
+        "   የአምባሻው ዶክተር ዘመናዊ እቁብ - የምዝገባ ደረሰኝ",
+        "==========================================",
+        `የአባልነት መለያ (System ID): ${r.systemId}`,
+        `ሙሉ ስም: ${r.fullName}`,
+        `መኖሪያ ሀገር: ${r.country}`,
+        `አድራሻ: ${r.address}`,
+        `ስልክ ቁጥር: ${r.contactPhone}`,
+        `የዕለት ቁጠባ መጠን: ${r.dailyAmount} ብር / ቀን`,
+        `የክፍያ አማራጭ: ${r.paymentMethod}`,
+        `የሪሲት ቁጥር: ${r.receiptNumber}`,
+        `መታወቂያ / ፓስፖርት: ${r.idNumber}`,
+        `የተመዘገበበት ቀን: ${r.createdAtIso}`,
+        "ሁኔታ: በአስተዳዳሪ ማረጋገጫ ላይ (Pending Verification)",
+        "=========================================="
+      ].join("\n");
+    }
+
+    function formatDailyText(d) {
+      return [
+        "==========================================",
+        "   የአምባሻው ዶክተር ዘመናዊ እቁብ - የዕለት ክፍያ ደረሰኝ",
+        "==========================================",
+        `System ID: ${d.systemId}`,
+        `የተከፈለ ብር: ${d.amount} ብር`,
+        `የሪሲት ቁጥር: ${d.receiptNumber}`,
+        `ቀን: ${d.createdAtIso}`,
+        "=========================================="
+      ].join("\n");
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    async function sendReceiptToTelegram(text) {
+      await copyToClipboard(text);
+      if (tg && typeof tg.sendData === "function") {
+        try {
+          tg.sendData(text);
+          showToast("✅ ደረሰኙ ወደ Telegram ተልኳል (እንዲሁም ኮፒ ተደርጓል)!");
+          return;
+        } catch (err) {
+          // fallback
+        }
+      }
+      if (tg && typeof tg.showAlert === "function") {
+        tg.showAlert("✅ ደረሰኙ ኮፒ ተደርጓል! በቻት ውስጥ Paste አድርገው ይላኩ።");
+      } else {
+        showToast("✅ ደረሰኙ ኮፒ ተደርጓል! በTelegram ቻት ውስጥ Paste ያድርጉ።");
+      }
+    }
+
+    function downloadTextOrJsonFile(filename, content, mimeType) {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        copyToClipboard(content).catch(() => {});
+        if (tg && typeof tg.showAlert === "function") {
+          tg.showAlert(`✅ "${filename}" ዳውንሎድ ተደርጓል (እንዲሁም ኮፒ ተደርጓል)።`);
+        }
+        showToast(`✅ "${filename}" ዳውንሎድ ተደርጓል (ኮፒም ሆኗል)።`);
+      } catch (e) {
+        showToast("❌ ዳውንሎድ ማድረግ አልተቻለም፤ የ'ኮፒ አድርግ' አዝራሩን ይጠቀሙ።", true);
+      }
+    }
+
+    window.triggerPrintOrPdf = function() {
+      showToast("✅ የPDF / ማተሚያ ገጽ እየተከፈተ ነው...");
+      setTimeout(() => {
+        window.print();
+      }, 300);
+    };
+
+    document.getElementById("copyReceiptBtn")?.addEventListener("click", async () => {
+      if (!lastRegistrationRecord) return;
+      const ok = await copyToClipboard(formatRegistrationText(lastRegistrationRecord));
+      showToast(ok ? "✅ ደረሰኙ በሙሉ ኮፒ ተደርጓል!" : "❌ ኮፒ ማድረግ አልተቻለም።", !ok);
+    });
+
+    document.getElementById("sendToTelegramBtn")?.addEventListener("click", async () => {
+      if (!lastRegistrationRecord) return;
+      await sendReceiptToTelegram(formatRegistrationText(lastRegistrationRecord));
+    });
+
+    document.getElementById("downloadPdfBtn")?.addEventListener("click", triggerPrintOrPdf);
+
+    document.getElementById("downloadTxtBtn")?.addEventListener("click", () => {
+      if (!lastRegistrationRecord) return;
+      downloadTextOrJsonFile(`${lastRegistrationRecord.systemId}_Receipt.txt`, formatRegistrationText(lastRegistrationRecord), "text/plain;charset=utf-8");
+    });
+
+    document.getElementById("downloadJsonBtn")?.addEventListener("click", () => {
+      if (!lastRegistrationRecord) return;
+      downloadTextOrJsonFile(`${lastRegistrationRecord.systemId}_Data.json`, JSON.stringify(lastRegistrationRecord, null, 2), "application/json;charset=utf-8");
+    });
+
+    document.getElementById("copyDailyBtn")?.addEventListener("click", async () => {
+      if (!lastDailyPaymentRecord) return;
+      const ok = await copyToClipboard(formatDailyText(lastDailyPaymentRecord));
+      showToast(ok ? "✅ የክፍያ ደረሰኙ ኮፒ ተደርጓል!" : "❌ ኮፒ ማድረግ አልተቻለም።", !ok);
+    });
+
+    document.getElementById("sendDailyToTelegramBtn")?.addEventListener("click", async () => {
+      if (!lastDailyPaymentRecord) return;
+      await sendReceiptToTelegram(formatDailyText(lastDailyPaymentRecord));
+    });
+
+    document.getElementById("downloadDailyPdfBtn")?.addEventListener("click", triggerPrintOrPdf);
+
+    document.getElementById("downloadDailyTxtBtn")?.addEventListener("click", () => {
+      if (!lastDailyPaymentRecord) return;
+      downloadTextOrJsonFile(`${lastDailyPaymentRecord.systemId}_Daily_${lastDailyPaymentRecord.receiptNumber}.txt`, formatDailyText(lastDailyPaymentRecord), "text/plain;charset=utf-8");
+    });
+
+    function setFieldError(id, hasError) {
+      const el = document.getElementById(id);
+      const err = document.getElementById(`err-${id}`);
+      if (el) el.classList.toggle("field-error", hasError);
+      if (err) err.classList.toggle("visible", hasError);
+    }
+
+    document.getElementById("regForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("regStatus");
+      const btn = document.getElementById("submitBtn");
+      statusEl.textContent = "";
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const country = document.getElementById("country").value.trim();
+      const contactPhone = document.getElementById("contactPhone").value.trim();
+      const paymentMethod = document.getElementById("paymentMethod").value.trim();
+      const receiptNumber = document.getElementById("receiptNumber").value.trim();
+      const idNumber = document.getElementById("idNumber").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const agreeTerms = document.getElementById("agreeTerms").checked;
+
+      for (const pId of ["profilePhoto", "receiptScreenshot", "idPhoto"]) {
+        const fInput = document.getElementById(pId);
+        if (!compressedImages[pId] && fInput?.files?.[0]) {
+          try {
+            compressedImages[pId] = await compressImageFile(fInput.files[0]);
+          } catch (err) {
+            compressedImages[pId] = null;
+          }
+        }
+      }
+
+      let valid = true;
+      const checks = [
+        ["fullName", !fullName],
+        ["country", !country],
+        ["contactPhone", contactPhone.length < 7],
+        ["paymentMethod", !paymentMethod],
+        ["receiptNumber", !receiptNumber],
+        ["profilePhoto", !compressedImages.profilePhoto],
+        ["receiptScreenshot", !compressedImages.receiptScreenshot],
+        ["idNumber", !idNumber],
+        ["idPhoto", !compressedImages.idPhoto],
+        ["address", !address],
+        ["agreeTerms", !agreeTerms]
+      ];
+
+      checks.forEach(([id, isErr]) => {
+        setFieldError(id, isErr);
+        if (isErr) valid = false;
+      });
+
+      if (!valid) {
+        statusEl.textContent = "⚠️ እባክዎ በቀይ የተመለከቱትን ክፍሎች (ሦስቱንም ፎቶዎች ጨምሮ) በትክክል ይሙሉ።";
+        showToast("እባክዎ ሁሉንም አስፈላጊ መረጃዎችና ፎቶዎች ያስገቡ።", true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ በመመዝገብ ላይ ነው፣ እባክዎ ይጠብቁ...";
+
+      try {
+        const counterRef = doc(db, "counters", "registrations");
+        const memberNumber = await runTransaction(db, async (transaction) => {
+          const counterSnap = await transaction.get(counterRef);
+          const nextNum = (counterSnap.exists() ? (counterSnap.data().lastNumber || 0) : 0) + 1;
+          transaction.set(counterRef, { lastNumber: nextNum }, { merge: true });
+          return nextNum;
+        });
+
+        const padded = String(memberNumber).padStart(3, "0");
+        const systemId = `EQB67-${padded}`;
+        const createdAtIso = new Date().toISOString();
+        const telegramUser = tg?.initDataUnsafe?.user || null;
+
+        const record = {
+          memberNumber,
+          systemId,
+          fullName,
+          country,
+          contactPhone,
+          dailyAmount: 50,
+          paymentMethod,
+          receiptNumber,
+          idNumber,
+          address,
+          profilePhoto: compressedImages.profilePhoto,
+          receiptScreenshot: compressedImages.receiptScreenshot,
+          idPhoto: compressedImages.idPhoto,
+          status: "pending",
+          createdAtIso,
+          telegramUser
+        };
+
+        await addDoc(collection(db, "registrations"), {
+          ...record,
+          createdAt: serverTimestamp()
+        });
+
+        lastRegistrationRecord = record;
+        await loadMemberCount();
+
+        document.getElementById("receiptContent").innerHTML = `
+          <div class="receipt-row"><span>የአባልነት መለያ (System ID)፦</span><strong>${systemId}</strong></div>
+          <div class="receipt-row"><span>ሙሉ ስም፦</span><strong>${fullName}</strong></div>
+          <div class="receipt-row"><span>መኖሪያ ሀገር፦</span><strong>${country}</strong></div>
+          <div class="receipt-row"><span>ስልክ ቁጥር፦</span><strong>${contactPhone}</strong></div>
+          <div class="receipt-row"><span>የዕለት ቁጠባ መጠን፦</span><strong>50 ብር / ቀን</strong></div>
+          <div class="receipt-row"><span>የክፍያ አማራጭ፦</span><strong>${paymentMethod}</strong></div>
+          <div class="receipt-row"><span>የሪሲት ቁጥር፦</span><strong>${receiptNumber}</strong></div>
+          <div class="receipt-row"><span>መታወቂያ / ፓስፖርት፦</span><strong>${idNumber}</strong></div>
+          <div class="receipt-row"><span>አድራሻ፦</span><strong>${address}</strong></div>
+        `;
+
+        document.getElementById("receiptPhotosArea").innerHTML = `
+          <div class="receipt-photos-grid">
+            <div class="receipt-photo-card">
+              <img src="${record.profilePhoto}" onclick="openImgModal(this.src, '${fullName} - የአባሉ ፎቶ')" alt="የአባሉ ፎቶ" />
+              <span>የአባሉ ፎቶ</span>
+            </div>
+            <div class="receipt-photo-card">
+              <img src="${record.receiptScreenshot}" onclick="openImgModal(this.src, '${fullName} - የክፍያ ስክሪንሾት')" alt="የክፍያ ስክሪንሾት" />
+              <span>የክፍያ ስክሪንሾት</span>
+            </div>
+            <div class="receipt-photo-card">
+              <img src="${record.idPhoto}" onclick="openImgModal(this.src, '${fullName} - መታወቂያ / ፓስፖርት')" alt="መታወቂያ ፎቶ" />
+              <span>መታወቂያ ፎቶ</span>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("formWrapper").style.display = "none";
+        document.getElementById("receiptBox").style.display = "block";
+        showToast(`🎉 እንኳን ደስ አለዎት! መለያ ቁጥርዎ ${systemId} ነው።`);
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "❌ ምዝገባው አልተሳካም፦ " + (err.message || "የኢንተርኔት ግንኙነትዎን ያረጋግጡ።");
+        showToast("ምዝገባው አልተሳካም፣ እንደገና ይሞክሩ።", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "አረጋግጥ እና መዝግብ (Confirm)";
+      }
+    });
+
+    document.getElementById("dailyPayForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("dailyPayStatus");
+      const btn = document.getElementById("dailyPayBtn");
+      statusEl.textContent = "";
+
+      const systemId = document.getElementById("paySystemId").value.trim().toUpperCase();
+      const amount = Number(document.getElementById("payAmount").value);
+      const receiptNumber = document.getElementById("payReceiptNo").value.trim();
+
+      if (!compressedImages.payScreenshot && document.getElementById("payScreenshot")?.files?.[0]) {
+        try {
+          compressedImages.payScreenshot = await compressImageFile(document.getElementById("payScreenshot").files[0]);
+        } catch (err) {
+          compressedImages.payScreenshot = null;
+        }
+      }
+
+      let valid = true;
+      [
+        ["paySystemId", !systemId],
+        ["payAmount", !amount || amount < 50],
+        ["payReceiptNo", !receiptNumber],
+        ["payScreenshot", !compressedImages.payScreenshot]
+      ].forEach(([id, isErr]) => {
+        setFieldError(id, isErr);
+        if (isErr) valid = false;
+      });
+
+      if (!valid) {
+        statusEl.textContent = "⚠️ እባክዎ ሁሉንም የክፍያ መረጃዎችና ስክሪንሾት ያስገቡ።";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ ክፍያውን በመመዝገብ ላይ...";
+
+      try {
+        const createdAtIso = new Date().toISOString();
+        const payData = {
+          systemId,
+          amount,
+          receiptNumber,
+          receiptScreenshot: compressedImages.payScreenshot,
+          status: "pending",
+          createdAtIso,
+          telegramUser: tg?.initDataUnsafe?.user || null
+        };
+
+        await addDoc(collection(db, "dailyPayments"), {
+          ...payData,
+          createdAt: serverTimestamp()
+        });
+
+        lastDailyPaymentRecord = payData;
+        document.getElementById("dailyPayContent").innerHTML = `
+          <div class="receipt-row"><span>System ID፦</span><strong>${systemId}</strong></div>
+          <div class="receipt-row"><span>የተከፈለ ብር፦</span><strong>${amount} ብር</strong></div>
+          <div class="receipt-row"><span>የሪሲት ቁጥር፦</span><strong>${receiptNumber}</strong></div>
+        `;
+        document.getElementById("dailyPayPhotoArea").innerHTML = `
+          <div class="receipt-photos-grid" style="grid-template-columns:1fr;">
+            <div class="receipt-photo-card">
+              <img src="${payData.receiptScreenshot}" style="height:160px;" onclick="openImgModal(this.src, '${systemId} - የዕለት ክፍያ ስክሪንሾት')" alt="የዕለት ክፍያ ስክሪንሾት" />
+              <span>የዕለት ክፍያ ስክሪንሾት (ለማጉላት ይንኩት)</span>
+            </div>
+          </div>
+        `;
+        document.getElementById("dailyPayForm").style.display = "none";
+        document.getElementById("dailyPayResult").style.display = "block";
+        showToast("✅ የዕለት ክፍያዎ በተሳካ ሁኔታ ተመዝግቧል!");
+      } catch (err) {
+        statusEl.textContent = "❌ ስህተት ተፈጥሯል፦ " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "የዕለት ክፍያ መዝግብ (Submit Daily Payment)";
+      }
+    });
+
+    document.getElementById("guarantorForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("guarantorStatus");
+      const btn = document.getElementById("guarantorSubmitBtn");
+      statusEl.textContent = "";
+
+      const memberSystemId = document.getElementById("gMemberSystemId").value.trim().toUpperCase();
+      const gName = document.getElementById("gName").value.trim();
+      const gPhone = document.getElementById("gPhone").value.trim();
+      const gIdNumber = document.getElementById("gIdNumber").value.trim();
+      const gSalaryContract = document.getElementById("gSalaryContract").value.trim();
+      const gSignature = document.getElementById("gSignature").value.trim();
+
+      for (const pId of ["gPhoto", "gIdPhoto", "gDocPhoto"]) {
+        const fInput = document.getElementById(pId);
+        if (!compressedImages[pId] && fInput?.files?.[0]) {
+          try {
+            compressedImages[pId] = await compressImageFile(fInput.files[0]);
+          } catch (err) {
+            compressedImages[pId] = null;
+          }
+        }
+      }
+
+      let valid = true;
+      [
+        ["gMemberSystemId", !memberSystemId],
+        ["gName", !gName],
+        ["gPhone", !gPhone],
+        ["gIdNumber", !gIdNumber],
+        ["gPhoto", !compressedImages.gPhoto],
+        ["gIdPhoto", !compressedImages.gIdPhoto],
+        ["gDocPhoto", !compressedImages.gDocPhoto],
+        ["gSalaryContract", !gSalaryContract],
+        ["gSignature", !gSignature]
+      ].forEach(([id, isErr]) => {
+        setFieldError(id, isErr);
+        if (isErr) valid = false;
+      });
+
+      if (!valid) {
+        statusEl.textContent = "⚠️ እባክዎ ሁሉንም የዋስ መረጃዎችና ሰነዶች ያስገቡ።";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ በመመዝገብ ላይ...";
+
+      try {
+        const gRecord = {
+          memberSystemId,
+          gName,
+          gPhone,
+          gIdNumber,
+          gPhoto: compressedImages.gPhoto,
+          gIdPhoto: compressedImages.gIdPhoto,
+          gDocPhoto: compressedImages.gDocPhoto,
+          gSalaryContract,
+          gSignature,
+          status: "pending",
+          createdAtIso: new Date().toISOString()
+        };
+
+        await addDoc(collection(db, "guarantors"), {
+          ...gRecord,
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById("guarantorResultContent").innerHTML = `
+          <div class="receipt-row"><span>የአባሉ መለያ፦</span><strong>${memberSystemId}</strong></div>
+          <div class="receipt-row"><span>የዋሱ ስም፦</span><strong>${gName}</strong></div>
+          <div class="receipt-row"><span>የዋሱ ስልክ፦</span><strong>${gPhone}</strong></div>
+          <div class="receipt-row"><span>ውል / ካርታ፦</span><strong>${gSalaryContract}</strong></div>
+        `;
+        document.getElementById("guarantorPhotosArea").innerHTML = `
+          <div class="receipt-photos-grid">
+            <div class="receipt-photo-card">
+              <img src="${gRecord.gPhoto}" onclick="openImgModal(this.src, 'የዋሱ ፎቶ')" alt="የዋሱ ፎቶ" />
+              <span>የዋሱ ፎቶ</span>
+            </div>
+            <div class="receipt-photo-card">
+              <img src="${gRecord.gIdPhoto}" onclick="openImgModal(this.src, 'የዋሱ መታወቂያ')" alt="የዋሱ መታወቂያ" />
+              <span>የዋሱ መታወቂያ</span>
+            </div>
+            <div class="receipt-photo-card">
+              <img src="${gRecord.gDocPhoto}" onclick="openImgModal(this.src, 'ካርታ / የውል ሰነድ')" alt="ካርታ ወይም የውል ፎቶ" />
+              <span>ካርታ / የውል ሰነድ</span>
+            </div>
+          </div>
+        `;
+        document.getElementById("guarantorForm").style.display = "none";
+        document.getElementById("guarantorResult").style.display = "block";
+        showToast("✅ የዋስትና መረጃ በተሳካ ሁኔታ ተመዝግቧል!");
+      } catch (err) {
+        statusEl.textContent = "❌ ስህተት ተፈጥሯል፦ " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "የዋስ መረጃ አስገባ (Submit Guarantor)";
+      }
+    });
+
+    document.getElementById("adminLoginBtn").addEventListener("click", () => {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === ADMIN_PIN) {
+        document.getElementById("adminLoginBox").style.display = "none";
+        document.getElementById("adminDashboard").style.display = "block";
+        loadAdminData("registrations");
+        showToast("🔓 የአስተዳዳሪ ገጽ ተከፍቷል!");
+      } else {
+        showToast("❌ የተሳሳተ PIN ኮድ አስገብተዋል!", true);
+      }
+    });
+
+    window.approveRecord = async function(colName, docId, btnEl) {
+      if (!btnEl) return;
+      btnEl.disabled = true;
+      btnEl.textContent = "⏳ በማረጋገጥ ላይ...";
+      try {
+        await updateDoc(doc(db, colName, docId), {
+          status: "approved",
+          approvedAtIso: new Date().toISOString()
+        });
+        showToast("✅ በትክክል ተረጋግጧል (Approved)!");
+        loadAdminData(colName);
+      } catch (err) {
+        showToast("❌ ማረጋገጥ አልተቻለም፦ " + err.message, true);
+        btnEl.disabled = false;
+        btnEl.textContent = "✅ አረጋግጥ (Approve)";
+      }
+    };
+
+    window.loadAdminData = async function(colName) {
+      const container = document.getElementById("adminListContainer");
+      container.innerHTML = "⏳ ዳታውን ከFirestore በማምጣት ላይ...";
+      try {
+        const snap = await getDocs(collection(db, colName));
+        if (snap.empty) {
+          container.innerHTML = "<p>እስካሁን ምንም የተመዘገበ መረጃ የለም።</p>";
+          return;
+        }
+
+        const items = [];
+        snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (a.memberNumber || 0) - (b.memberNumber || 0));
+
+        container.innerHTML = items.map((item) => {
+          const isApproved = item.status === "approved";
+          const statusBadge = isApproved
+            ? `<span class="badge approved">✅ የተረጋገጠ (Approved)</span>`
+            : `<span class="badge pending">⏳ ማረጋገጫ የሚጠብቅ</span>`;
+
+          if (colName === "registrations") {
+            return `
+              <div class="admin-card ${isApproved ? "approved" : "pending"}">
+                <div class="admin-header">
+                  <strong>#${item.memberNumber || "-"} | ${item.systemId || ""} — ${item.fullName || ""}</strong>
+                  ${statusBadge}
+                </div>
+                <div style="font-size:13px;">
+                  📞 <strong>ስልክ፦</strong> ${item.contactPhone || "-"} | 🌍 ${item.country || "-"} (${item.address || "-"})<br/>
+                  💳 <strong>ክፍያ፦</strong> ${item.paymentMethod || "-"} | 🧾 <strong>ሪሲት፦</strong> <code>${item.receiptNumber || "-"}</code><br/>
+                  🪪 <strong>መታወቂያ ቁጥር፦</strong> ${item.idNumber || "-"}
+                </div>
+                <div class="admin-photos">
+                  <div class="admin-photo-box">
+                    ${item.profilePhoto ? `<img src="${item.profilePhoto}" onclick="openImgModal(this.src, '${item.fullName} - የአባሉ ፎቶ')" />` : `<div style="height:110px;display:flex;align-items:center;justify-content:center;color:#999;">ፎቶ የለም</div>`}
+                    <span>የአባሉ ፎቶ</span>
+                  </div>
+                  <div class="admin-photo-box">
+                    ${item.receiptScreenshot ? `<img src="${item.receiptScreenshot}" onclick="openImgModal(this.src, '${item.fullName} - የክፍያ ስክሪንሾት (${item.receiptNumber})')" />` : `<div style="height:110px;display:flex;align-items:center;justify-content:center;color:#999;">ስክሪንሾት የለም</div>`}
+                    <span>የክፍያ ስክሪንሾት</span>
+                  </div>
+                  <div class="admin-photo-box">
+                    ${item.idPhoto ? `<img src="${item.idPhoto}" onclick="openImgModal(this.src, '${item.fullName} - መታወቂያ / ፓስፖርት')" />` : `<div style="height:110px;display:flex;align-items:center;justify-content:center;color:#999;">መታወቂያ የለም</div>`}
+                    <span>መታወቂያ ፎቶ</span>
+                  </div>
+                </div>
+                ${!isApproved ? `<button type="button" class="btn-approve" onclick="approveRecord('registrations', '${item.id}', this)">✅ ክፍያውንና መረጃውን አረጋግጥ (Approve)</button>` : ""}
+              </div>
+            `;
+          } else if (colName === "dailyPayments") {
+            return `
+              <div class="admin-card ${isApproved ? "approved" : "pending"}">
+                <div class="admin-header">
+                  <strong>💰 ${item.systemId || ""} — ${item.amount || 50} ብር</strong>
+                  ${statusBadge}
+                </div>
+                <div style="font-size:13px;">
+                  🧾 <strong>የሪሲት ቁጥር፦</strong> <code>${item.receiptNumber || "-"}</code> | 📅 ${item.createdAtIso || ""}
+                </div>
+                <div class="admin-photos" style="grid-template-columns: 1fr;">
+                  <div class="admin-photo-box">
+                    ${item.receiptScreenshot ? `<img src="${item.receiptScreenshot}" style="height:160px;" onclick="openImgModal(this.src, '${item.systemId} - የዕለት ክፍያ ስክሪንሾት')" />` : `ስክሪንሾት የለም`}
+                    <span>የዕለት ክፍያ ስክሪንሾት (ለማጉላት ይንኩት)</span>
+                  </div>
+                </div>
+                ${!isApproved ? `<button type="button" class="btn-approve" onclick="approveRecord('dailyPayments', '${item.id}', this)">✅ የዕለት ክፍያውን አረጋግጥ (Approve)</button>` : ""}
+              </div>
+            `;
+          } else {
+            return `
+              <div class="admin-card ${isApproved ? "approved" : "pending"}">
+                <div class="admin-header">
+                  <strong>🛡️ ለአባል ${item.memberSystemId || ""} — ዋስ፦ ${item.gName || ""}</strong>
+                  ${statusBadge}
+                </div>
+                <div style="font-size:13px;">
+                  📞 <strong>የዋስ ስልክ፦</strong> ${item.gPhone || "-"} | 💼 <strong>ውል/ካርታ፦</strong> ${item.gSalaryContract || "-"}
+                </div>
+                <div class="admin-photos">
+                  <div class="admin-photo-box">
+                    ${item.gPhoto ? `<img src="${item.gPhoto}" onclick="openImgModal(this.src, 'የዋሱ ፎቶ')" />` : `የለም`}
+                    <span>የዋሱ ፎቶ</span>
+                  </div>
+                  <div class="admin-photo-box">
+                    ${item.gIdPhoto ? `<img src="${item.gIdPhoto}" onclick="openImgModal(this.src, 'የዋሱ መታወቂያ')" />` : `የለም`}
+                    <span>የዋሱ መታወቂያ</span>
+                  </div>
+                  <div class="admin-photo-box">
+                    ${item.gDocPhoto ? `<img src="${item.gDocPhoto}" onclick="openImgModal(this.src, 'የካርታ / የውል ፎቶ')" />` : `የለም`}
+                    <span>ካርታ / የውል ሰነድ</span>
+                  </div>
+                </div>
+                ${!isApproved ? `<button type="button" class="btn-approve" onclick="approveRecord('guarantors', '${item.id}', this)">✅ ዋስትናውን አረጋግጥ (Approve)</button>` : ""}
+              </div>
+            `;
+          }
+        }).join("");
+      } catch (err) {
+        container.innerHTML = "❌ መረጃውን ማምጣት አልተቻለም፦ " + err.message;
+      }
+    };
+  </script>
+</body>
+</html>
