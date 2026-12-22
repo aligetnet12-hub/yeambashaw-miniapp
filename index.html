@@ -820,14 +820,15 @@
     });
 
     async function loadMemberCount() {
-      try {
-        const snap = await getDoc(doc(db, "counters", "registrations"));
-        const count = snap.exists() ? (snap.data().lastNumber || 0) : 0;
-        document.getElementById("registeredCountDisplay").textContent = `${count} / ${TOTAL_MEMBERS}`;
-      } catch {
-        document.getElementById("registeredCountDisplay").textContent = `0 / ${TOTAL_MEMBERS}`;
-      }
-    }
+  try {
+    const q = query(collection(db, "registrations"), where("status", "==", "approved"));
+    const snap = await getDocs(q);
+    document.getElementById("registeredCountDisplay").textContent = `${snap.size} / ${TOTAL_MEMBERS}`;
+  } catch {
+    document.getElementById("registeredCountDisplay").textContent = `0 / ${TOTAL_MEMBERS}`;
+  }
+}
+
     loadMemberCount();
 
     function downloadTextOrJsonFile(filename, content, mimeType) {
